@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #141e30, #243b55);
+            padding: 20px;
+        }
+
+        .calculator {
+            width: 100%;
+            max-width: 360px;
+            background: #1e293b; /* COR SÓLIDA DE SEGURANÇA: Não quebra no Spck Editor */
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 25px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* TRAVADO: Altura fixa que já reserva espaço para a expansão do texto */
+        .display {
+            width: 100%;
+            height: 120px; 
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-end;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        .display .history {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 5px;
+            min-height: 24px;
+            text-align: right;
+            width: 100%;
+        }
+
+        /* PERFEITO: Permite quebrar linha para baixo quando passa de 10 dígitos */
+        .display .current {
+            font-size: 2.5rem;
+            color: #fff;
+            font-weight: 300;
+            text-align: right;
+            width: 100%;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button:active {
+            transform: scale(0.92);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        button.action {
+            color: #00f2fe;
+            background: rgba(0, 242, 254, 0.1);
+        }
+
+        button.operator {
+            color: #ff758c;
+            background: rgba(255, 117, 140, 0.1);
+        }
+
+        button.equal {
+            background: linear-gradient(135deg, #00f2fe, #4facfe);
+            color: #fff;
+        }
+
+        @media (max-height: 600px) {
+            .calculator { padding: 15px; gap: 10px; }
+            .display { height: 90px; }
+            .display .current { font-size: 2rem; }
+            button { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <div class="display">
+            <div class="history" id="history"></div>
+            <div class="current" id="current">0</div>
+        </div>
+        
+        <div class="buttons">
+            <button class="action" onclick="limpar()">C</button>
+            <button class="action" onclick="apagar()">⌫</button>
+            <button class="action" onclick="clicouBotao('%')">%</button>
+            <button class="operator" onclick="clicouBotao('/')">÷</button>
+            
+            <button onclick="clicouBotao('7')">7</button>
+            <button onclick="clicouBotao('8')">8</button>
+            <button onclick="clicouBotao('9')">9</button>
+            <button class="operator" onclick="clicouBotao('*')">×</button>
+            
+            <button onclick="clicouBotao('4')">4</button>
+            <button onclick="clicouBotao('5')">5</button>
+            <button onclick="clicouBotao('6')">6</button>
+            <button class="operator" onclick="clicouBotao('-')">-</button>
+            
+            <button onclick="clicouBotao('1')">1</button>
+            <button onclick="clicouBotao('2')">2</button>
+            <button onclick="clicouBotao('3')">3</button>
+            <button class="operator" onclick="clicouBotao('+')">+</button>
+            
+            <button onclick="clicouBotao('00')">00</button>
+            <button onclick="clicouBotao('0')">0</button>
+            <button onclick="clicouBotao('.')">.</button>
+            <button class="equal" onclick="calcular()">=</button>
+        </div>
+    </div>
+
+    <script>
+        const currentDisplay = document.getElementById('current');
+        const historyDisplay = document.getElementById('history');
+        
+        let resetarTela = false;
+
+        function clicouBotao(caractere) {
+            if (currentDisplay.innerText === '0' || currentDisplay.innerText === 'Erro' || resetarTela) {
+                if (caractere === '.' || caractere === '+' || caractere === '-' || caractere === '*' || caractere === '/' || caractere === '%') {
+                    currentDisplay.innerText = '0' + caractere;
+                } else {
+                    currentDisplay.innerText = caractere;
+                }
+                resetarTela = false;
+            } else {
+                if (caractere === '.' && currentDisplay.innerText.includes('.')) return;
+                currentDisplay.innerText += caractere;
+            }
+        }
+
+        function limpar() {
+            currentDisplay.innerText = '0';
+            historyDisplay.innerText = '';
+            resetarTela = false;
+        }
+
+        function apagar() {
+            let texto = currentDisplay.innerText;
+            if (texto.length > 1 && texto !== 'Erro') {
+                currentDisplay.innerText = texto.slice(0, -1);
+            } else {
+                currentDisplay.innerText = '0';
+            }
+        }
+
+        function calcular() {
+            let expressao = currentDisplay.innerText;
+            expressao = expressao.replace(/×/g, '*').replace(/÷/g, '/').replace(/%/g, '/100');
+
+            try {
+                let resultado = Function('"use strict";return (' + expressao + ')')();
+                
+                if (resultado % 1 !== 0) {
+                    resultado = parseFloat(resultado.toFixed(6));
+                }
+
+                historyDisplay.innerText = currentDisplay.innerText + ' =';
+                currentDisplay.innerText = resultado;
+                resetarTela = true;
+            } catch (error) {
+                currentDisplay.innerText = 'Erro';
+                resetarTela = true;
+            }
+        }
+    </script>
+</body>
+</html>
